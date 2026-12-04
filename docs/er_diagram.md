@@ -1,4 +1,4 @@
-# SmartQ entity-relationship diagram
+f# SmartQ entity-relationship diagram
 
 ```mermaid
 erDiagram

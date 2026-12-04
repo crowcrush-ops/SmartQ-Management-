@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}SmartQ — Clinic queues, without the waiting room{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">SMART CLINIC QUEUE</p>
+    <h1>Your time matters.<br><em>So does your care.</em></h1>
+    <p class="lead">Book a slot, track your exact place, and arrive only when it matters. SmartQ keeps every clinic queue transparent and moving.</p>
+    <div class="actions"><a class="button primary" href="{{ url_for('patient.book_token') }}">Book a token <span>→</span></a></div>
+    <div class="trust"><span>✓ Live queue position</span><span>✓ Delay-aware ETA</span><span>✓ Priority care</span></div>
+  </div>
+  <aside class="hero-card">
+    <div class="pulse"><span></span> Clinic is live</div>
+    <p class="soft">Next consultation</p><h3>Dr. Asha Menon</h3><p class="soft">General Medicine · Room 04</p>
+    <div class="next-row"><b>Now serving</b><strong>D1-012</strong></div>
+    <div class="progress"><i></i></div><p class="small">Live updates give every patient a calmer arrival.</p>
+  </aside>
+</section>
+<section class="feature-section">
+  <div><p class="eyebrow">DESIGNED FOR REAL CLINICS</p><h2>Less uncertainty. More care.</h2></div>
+  <div class="feature-grid">
+    <article><span>01</span><h3>One fair queue</h3><p>Online and walk-in patients share one visible queue, with clinical priority applied consistently.</p></article>
+    <article><span>02</span><h3>ETAs that adapt</h3><p>Breaks, late starts and real consultation durations instantly shift every patient’s estimate.</p></article>
+    <article><span>03</span><h3>Gentle nudges</h3><p>Patients see a clear “come now” message when their turn is close.</p></article>
+  </div>
+</section>
+{% endblock %}

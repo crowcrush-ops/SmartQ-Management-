@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Staff sign in · SmartQ{% endblock %}
+{% block content %}
+<section class="login-shell">
+  <form method="post" class="booking-form login-form">
+    <p class="eyebrow">STAFF ACCESS</p>
+    <h1>Sign in to SmartQ.</h1>
+    <p class="login-copy">Reception staff can manage the queue. Administrators can also view clinic analytics.</p>
+    <input type="hidden" name="next" value="{{ next_url }}">
+    <label>Username<input name="username" autocomplete="username" required></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="button primary submit" type="submit">Sign in <span>→</span></button>
+  </form>
+</section>
+{% endblock %}

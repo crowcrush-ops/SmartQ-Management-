@@ -2,7 +2,10 @@ from pathlib import Path
 import os
 
 BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR / "data"
+# Vercel Functions have a read-only deployment filesystem.  The deployment
+# config supplies SMARTQ_DATA_DIR=/tmp/smartq so SQLite can initialise there.
+# Local and Render runs keep using backend/data unless explicitly overridden.
+DATA_DIR = Path(os.getenv("SMARTQ_DATA_DIR", BASE_DIR / "data"))
 DATABASE_PATH = DATA_DIR / "smartq.db"
 DEFAULT_CONSULT_MINUTES = 12
 SECRET_KEY = os.getenv("SECRET_KEY", "dev-change-this-secret")

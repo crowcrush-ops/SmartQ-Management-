@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}{{ doctor.name }} · SmartQ{% endblock %}
+{% block content %}
+<section class="doctor-profile">
+  <aside class="profile-photo"><img src="{{ doctor.photo_url or 'https://ui-avatars.com/api/?name=Doctor' }}" alt="{{ doctor.name }}"><p class="pulse"><span></span> Accepting appointments</p></aside>
+  <div class="profile-main">
+    <p class="eyebrow">{{ doctor.department }}</p><h1>{{ doctor.name }}</h1>
+    <div class="profile-facts"><div><small>Experience</small><strong>{{ doctor.experience_years }} years</strong></div><div><small>Consultation fee</small><strong>₹{{ doctor.consultation_fee|int }}</strong></div><div><small>Average visit</small><strong>{{ doctor.average_consult_minutes }} min</strong></div></div>
+    <form method="post" action="{{ url_for('patient.book_token') }}" class="appointment-form" id="appointment-form">
+      <input type="hidden" name="doctor_id" value="{{ doctor.id }}">
+      <input type="hidden" name="source" value="online">
+      <input type="hidden" name="priority" value="normal">
+      <input type="hidden" name="appointment_date" id="appointment-date">
+      <input type="hidden" name="appointment_time" id="appointment-time">
+      <div class="form-grid">
+        <label>Full name *<input name="name" required maxlength="80" placeholder="Patient name"></label>
+        <label>Phone number *<input name="phone" required maxlength="20" inputmode="tel" placeholder="98765 43210"></label>
+        <label>Age<input type="number" name="age" min="0" max="130"></label>
+        <label>Symptoms <span class="muted">(optional)</span><input name="symptoms" maxlength="300" placeholder="Briefly describe the concern"></label>
+      </div>
+      <h3>Available dates</h3>
+      <div class="date-options">
+        {% for day in availability %}
+        <button type="button" class="date-option" data-date="{{ day.available_date }}"><span>{{ day.available_date[8:10] }}</span><small>{{ day.available_date }}</small></button>
+        {% else %}<p class="muted">No upcoming dates are available.</p>{% endfor %}
+      </div>
+      <h3>Time slots</h3>
+      <div class="slot-options">
+        {% for slot in time_slots %}
+        <button type="button" class="slot-option" data-time="{{ slot }}">{{ slot }}</button>
+        {% endfor %}
+      </div>
+      <p id="selection-error" class="flash error" hidden>Please select both a date and time slot.</p>
+      <button class="button primary submit" type="submit">Book Appointment <span>→</span></button>
+    </form>
+  </div>
+</section>
+<script>
+const dateButtons=[...document.querySelectorAll('.date-option')];
+const slotButtons=[...document.querySelectorAll('.slot-option')];
+dateButtons.forEach(button=>button.addEventListener('click',()=>{dateButtons.forEach(b=>b.classList.remove('selected'));button.classList.add('selected');document.getElementById('appointment-date').value=button.dataset.date}));
+slotButtons.forEach(button=>button.addEventListener('click',()=>{slotButtons.forEach(b=>b.classList.remove('selected'));button.classList.add('selected');document.getElementById('appointment-time').value=button.dataset.time}));
+document.getElementById('appointment-form').addEventListener('submit',event=>{if(!document.getElementById('appointment-date').value||!document.getElementById('appointment-time').value){event.preventDefault();document.getElementById('selection-error').hidden=false}});
+</script>
+{% endblock %}

@@ -8,6 +8,7 @@ from routes.admin_routes import admin_bp
 from routes.auth_routes import auth_bp
 from routes.patient_routes import patient_bp
 from routes.staff_routes import staff_bp
+from routes.doctor_routes import doctor_bp
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -29,6 +30,7 @@ def create_app(test_config=None):
     app.register_blueprint(auth_bp)
     app.register_blueprint(staff_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(doctor_bp)
     return app
 
 

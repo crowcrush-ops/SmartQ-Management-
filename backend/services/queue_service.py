@@ -9,7 +9,7 @@ def _token_number(doctor_id, count):
     return f"D{doctor_id}-{count:03d}"
 
 
-def create_token(name, phone, age, doctor_id, source, priority="normal", symptoms=""):
+def create_token(name, phone, age, doctor_id, source, priority="normal", symptoms="", appointment_date="", appointment_time=""):
     if priority not in VALID_PRIORITIES or source not in {"online", "walk-in"}:
         raise ValueError("Invalid priority or token source")
     name = (name or "").strip()
@@ -22,6 +22,20 @@ def create_token(name, phone, age, doctor_id, source, priority="normal", symptom
         doctor = conn.execute("SELECT id FROM doctors WHERE id = ? AND is_active = 1", (doctor_id,)).fetchone()
         if not doctor:
             raise ValueError("Selected doctor is unavailable")
+        if appointment_date and appointment_time:
+            available = conn.execute(
+                "SELECT id FROM doctor_availability WHERE doctor_id=? AND available_date=?",
+                (doctor_id, appointment_date),
+            ).fetchone()
+            if not available:
+                raise ValueError("The selected date is not available")
+            booked = conn.execute(
+                """SELECT id FROM tokens
+                   WHERE doctor_id=? AND appointment_date=? AND appointment_time=? AND status NOT IN ('cancelled','expired','completed')""",
+                (doctor_id, appointment_date, appointment_time),
+            ).fetchone()
+            if booked:
+                raise ValueError("This time slot is already booked")
         cur = conn.execute("INSERT INTO patients(name, phone, age) VALUES (?, ?, ?)", (name, phone, age))
         patient_id = cur.lastrowid
         sequence = conn.execute("SELECT COUNT(*) AS total FROM tokens WHERE doctor_id = ?", (doctor_id,)).fetchone()["total"] + 1
@@ -37,9 +51,9 @@ def create_token(name, phone, age, doctor_id, source, priority="normal", symptom
         if before is not None:
             conn.execute("UPDATE tokens SET queue_order = queue_order + 1 WHERE doctor_id = ? AND queue_order >= ?", (doctor_id, queue_order))
         cur = conn.execute(
-            """INSERT INTO tokens(token_number, patient_id, doctor_id, source, priority, queue_order, symptoms)
-               VALUES (?, ?, ?, ?, ?, ?, ?)""",
-            (_token_number(doctor_id, sequence), patient_id, doctor_id, source, priority, queue_order, symptoms.strip()),
+            """INSERT INTO tokens(token_number, patient_id, doctor_id, source, priority, queue_order, symptoms, appointment_date, appointment_time)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (_token_number(doctor_id, sequence), patient_id, doctor_id, source, priority, queue_order, symptoms.strip(), appointment_date or None, appointment_time or None),
         )
         return cur.lastrowid
 

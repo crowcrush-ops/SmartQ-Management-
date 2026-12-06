@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-  <header class="nav"><a class="brand" href="{{ url_for('patient.home') }}"><span class="brand-mark">Q</span> SmartQ</a><nav><a href="{{ url_for('patient.book_token') }}">Book token</a>{% if session.get('role') in ('receptionist', 'admin') %}<a href="{{ url_for('staff.dashboard') }}">Staff</a>{% endif %}{% if session.get('role') == 'admin' %}<a href="{{ url_for('admin.dashboard') }}">Analytics</a>{% endif %}{% if session.get('role') %}<form class="logout-form" method="post" action="{{ url_for('auth.logout') }}"><button>Sign out</button></form>{% endif %}</nav></header>
+  <header class="nav"><a class="brand" href="{{ url_for('patient.home') }}"><span class="brand-mark">Q</span> SmartQ</a><nav><a href="{{ url_for('patient.doctor_list') }}">Doctors</a><a href="{{ url_for('patient.book_token') }}">Book token</a>{% if session.get('role') in ('receptionist', 'admin') %}<a href="{{ url_for('staff.dashboard') }}">Staff</a>{% endif %}{% if session.get('role') == 'doctor' %}<a href="{{ url_for('doctor.dashboard') }}">My dashboard</a>{% endif %}{% if session.get('role') == 'admin' %}<a href="{{ url_for('admin.dashboard') }}">Analytics</a>{% endif %}{% if session.get('role') %}<form class="logout-form" method="post" action="{{ url_for('auth.logout') }}"><button>Sign out</button></form>{% endif %}</nav></header>
   <main>{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-wrap">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}{% block content %}{% endblock %}</main>
   <footer>SmartQ · calmer clinics, clearer queues</footer>
 </body>

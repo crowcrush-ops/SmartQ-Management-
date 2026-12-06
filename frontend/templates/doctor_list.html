@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Doctors · SmartQ{% endblock %}
+{% block content %}
+<section class="page-heading"><p class="eyebrow">FIND YOUR SPECIALIST</p><h1>Doctors</h1><p>Select a doctor to view availability and book an appointment.</p></section>
+<section class="doctor-card-grid doctor-directory">
+  {% for doctor in doctors %}
+  <article class="doctor-card">
+    <img src="{{ doctor.photo_url or 'https://ui-avatars.com/api/?name=Doctor' }}" alt="{{ doctor.name }}">
+    <div><p class="doctor-department">{{ doctor.department }}</p><h3>{{ doctor.name }}</h3><p>{{ doctor.experience_years }} years experience</p><p class="fee">Consultation ₹{{ doctor.consultation_fee|int }}</p><a class="button primary" href="{{ url_for('patient.doctor_detail', slug=doctor.slug) }}">View profile <span>→</span></a></div>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}

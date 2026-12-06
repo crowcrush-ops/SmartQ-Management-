@@ -16,6 +16,17 @@
     <div class="progress"><i></i></div><p class="small">Live updates give every patient a calmer arrival.</p>
   </aside>
 </section>
+  <section class="doctor-preview">
+    <div class="doctor-preview-heading"><div><p class="eyebrow">OUR SPECIALISTS</p><h2>Choose your doctor</h2></div><a class="text-link" href="{{ url_for('patient.doctor_list') }}">View all doctors →</a></div>
+    <div class="doctor-card-grid">
+      {% for doctor in doctors[:3] %}
+      <article class="doctor-card">
+        <img src="{{ doctor.photo_url or 'https://ui-avatars.com/api/?name=Doctor' }}" alt="{{ doctor.name }}">
+        <div><p class="doctor-department">{{ doctor.department }}</p><h3>{{ doctor.name }}</h3><p>{{ doctor.experience_years }} years experience · ₹{{ doctor.consultation_fee|int }}</p><a class="button ghost" href="{{ url_for('patient.doctor_detail', slug=doctor.slug) }}">View profile →</a></div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
 <section class="feature-section">
   <div><p class="eyebrow">DESIGNED FOR REAL CLINICS</p><h2>Less uncertainty. More care.</h2></div>
   <div class="feature-grid">

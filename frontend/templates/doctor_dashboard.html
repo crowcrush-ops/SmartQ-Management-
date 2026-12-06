@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}{{ doctor.name }} dashboard · SmartQ{% endblock %}
+{% block content %}
+<section class="dashboard-heading"><div><p class="eyebrow">DOCTOR DASHBOARD</p><h1>{{ doctor.name }}</h1><p>{{ doctor.department }} · Your appointments and queue</p></div></section>
+<section class="staff-controls">
+  <form method="post" action="{{ url_for('doctor.action') }}"><input type="hidden" name="action" value="call_next"><button class="button primary">Call next patient →</button></form>
+</section>
+<section class="queue-panel"><div class="panel-heading"><div><h2>Today’s queue</h2><p>{{ queue|length }} active patients</p></div></div>
+<div class="queue-table"><div class="queue-row table-head"><span>Token</span><span>Patient</span><span>Priority</span><span>Source</span><span>Status</span><span>Action</span></div>
+{% for token in queue %}<div class="queue-row"><span><b>{{ token.token_number }}</b></span><span>{{ token.patient_name }}{% if token.age %}<small>{{ token.age }} yrs</small>{% endif %}</span><span><i class="priority {{ token.priority }}">{{ token.priority }}</i></span><span>{{ token.source }}</span><span><i class="state {{ token.status }}">{{ token.status|replace('_',' ') }}</i></span><span class="row-actions">
+{% if token.status == 'called' %}<form method="post" action="{{ url_for('doctor.action') }}"><input type="hidden" name="token_id" value="{{ token.id }}"><input type="hidden" name="action" value="start"><button>Start</button></form><form method="post" action="{{ url_for('doctor.action') }}"><input type="hidden" name="token_id" value="{{ token.id }}"><input type="hidden" name="action" value="no_show"><button class="danger">No-show</button></form>
+{% elif token.status == 'in_consultation' %}<form method="post" action="{{ url_for('doctor.action') }}" class="complete"><input type="hidden" name="token_id" value="{{ token.id }}"><input type="hidden" name="action" value="complete"><input name="duration" type="number" min="1" value="12" title="Minutes"><button>Complete</button></form>
+{% else %}<span class="muted">Waiting</span>{% endif %}</span></div>{% else %}<div class="empty">No active tokens. The queue is clear.</div>{% endfor %}</div></section>
+<section class="queue-panel appointment-list"><div class="panel-heading"><div><h2>Upcoming appointments</h2><p>{{ appointments|length }} bookings</p></div></div>
+<div class="queue-table"><div class="queue-row appointment-head"><span>Date</span><span>Time</span><span>Patient</span><span>Phone</span><span>Token</span><span>Status</span></div>
+{% for item in appointments %}<div class="queue-row appointment-head"><span>{{ item.appointment_date }}</span><span>{{ item.appointment_time }}</span><span>{{ item.patient_name }}</span><span>{{ item.phone }}</span><span><b>{{ item.token_number }}</b></span><span><i class="state {{ item.status }}">{{ item.status|replace('_',' ') }}</i></span></div>{% else %}<div class="empty">No booked appointments yet.</div>{% endfor %}</div></section>
+{% endblock %}

@@ -2,6 +2,7 @@ from functools import wraps
 from urllib.parse import urlparse
 
 from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
+from database.db import get_db
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -32,6 +33,17 @@ def admin_required(view):
     return wrapped
 
 
+def doctor_required(view):
+    """Restrict a doctor's dashboard to that doctor's account."""
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if session.get("role") != "doctor":
+            flash("Doctor sign-in is required.", "error")
+            return redirect(url_for("auth.login", next=request.full_path.rstrip("?")))
+        return view(*args, **kwargs)
+    return wrapped
+
+
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
     next_url = request.values.get("next", "")
@@ -49,6 +61,18 @@ def login():
             session["role"] = "receptionist"
             session["username"] = username
             destination = next_url if _is_safe_local_url(next_url) else url_for("staff.dashboard")
+            return redirect(destination)
+        with get_db() as conn:
+            doctor = conn.execute(
+                "SELECT id, name FROM doctors WHERE username=? AND password=? AND is_active=1",
+                (username, password),
+            ).fetchone()
+        if doctor:
+            session.clear()
+            session["role"] = "doctor"
+            session["username"] = username
+            session["doctor_id"] = doctor["id"]
+            destination = next_url if _is_safe_local_url(next_url) else url_for("doctor.dashboard")
             return redirect(destination)
         flash("Incorrect username or password.", "error")
     return render_template("login.html", next_url=next_url)

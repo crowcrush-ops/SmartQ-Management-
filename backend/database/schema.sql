@@ -12,6 +12,12 @@ CREATE TABLE IF NOT EXISTS doctors (
   department_id INTEGER NOT NULL,
   average_consult_minutes REAL NOT NULL DEFAULT 12,
   is_active INTEGER NOT NULL DEFAULT 1,
+  slug TEXT,
+  photo_url TEXT,
+  experience_years INTEGER NOT NULL DEFAULT 10,
+  consultation_fee REAL NOT NULL DEFAULT 500,
+  username TEXT,
+  password TEXT,
   FOREIGN KEY (department_id) REFERENCES departments(id)
 );
 
@@ -34,6 +40,8 @@ CREATE TABLE IF NOT EXISTS tokens (
   queue_order INTEGER NOT NULL,
   no_show_count INTEGER NOT NULL DEFAULT 0,
   symptoms TEXT,
+  appointment_date TEXT,
+  appointment_time TEXT,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   called_at TEXT,
   completed_at TEXT,
@@ -50,6 +58,16 @@ CREATE TABLE IF NOT EXISTS doctor_events (
   starts_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   is_active INTEGER NOT NULL DEFAULT 1,
   note TEXT,
+  FOREIGN KEY (doctor_id) REFERENCES doctors(id)
+);
+
+CREATE TABLE IF NOT EXISTS doctor_availability (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  doctor_id INTEGER NOT NULL,
+  available_date TEXT NOT NULL,
+  start_time TEXT NOT NULL,
+  end_time TEXT NOT NULL,
+  UNIQUE(doctor_id, available_date),
   FOREIGN KEY (doctor_id) REFERENCES doctors(id)
 );
 

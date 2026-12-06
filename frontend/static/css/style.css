@@ -429,6 +429,7 @@ select option { color:#20211e; background:#fff; }
   .brand { font-size:20px; }
   .nav nav { gap:12px; }
   .nav nav>a:first-child { display:none; }
+  .nav nav a.nav-cta { display:inline-flex; }
   .nav nav .nav-cta { padding:9px 11px; font-size:11px; }
   .logout-form { display:none; }
   footer { flex-direction:column; gap:3px; padding:20px 14px; text-align:center; }

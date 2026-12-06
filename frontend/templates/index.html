@@ -1,38 +1,68 @@
 {% extends 'base.html' %}
-{% block title %}SmartQ — Clinic queues, without the waiting room{% endblock %}
+{% block title %}SmartQ — Better care, less waiting{% endblock %}
 {% block content %}
-<section class="hero">
-  <div>
-    <p class="eyebrow">SMART CLINIC QUEUE</p>
-    <h1>Your time matters.<br><em>So does your care.</em></h1>
-    <p class="lead">Book a slot, track your exact place, and arrive only when it matters. SmartQ keeps every clinic queue transparent and moving.</p>
-    <div class="actions"><a class="button primary" href="{{ url_for('patient.book_token') }}">Book a token <span>→</span></a></div>
-    <div class="trust"><span>✓ Live queue position</span><span>✓ Delay-aware ETA</span><span>✓ Priority care</span></div>
-  </div>
-  <aside class="hero-card">
-    <div class="pulse"><span></span> Clinic is live</div>
-    <p class="soft">Next consultation</p><h3>Dr. Asha Menon</h3><p class="soft">General Medicine · Room 04</p>
-    <div class="next-row"><b>Now serving</b><strong>D1-012</strong></div>
-    <div class="progress"><i></i></div><p class="small">Live updates give every patient a calmer arrival.</p>
-  </aside>
-</section>
-  <section class="doctor-preview">
-    <div class="doctor-preview-heading"><div><p class="eyebrow">OUR SPECIALISTS</p><h2>Choose your doctor</h2></div><a class="text-link" href="{{ url_for('patient.doctor_list') }}">View all doctors →</a></div>
-    <div class="doctor-card-grid">
-      {% for doctor in doctors[:3] %}
-      <article class="doctor-card">
-        <img src="{{ doctor.photo_url or 'https://ui-avatars.com/api/?name=Doctor' }}" alt="{{ doctor.name }}">
-        <div><p class="doctor-department">{{ doctor.department }}</p><h3>{{ doctor.name }}</h3><p>{{ doctor.experience_years }} years experience · ₹{{ doctor.consultation_fee|int }}</p><a class="button ghost" href="{{ url_for('patient.doctor_detail', slug=doctor.slug) }}">View profile →</a></div>
-      </article>
-      {% endfor %}
+<section class="home-hero">
+  <div class="home-copy">
+    <p class="home-kicker"><span class="live-dot"></span> A calmer way to see your doctor</p>
+    <h1>Good care.<br><em>On your time.</em></h1>
+    <p class="home-intro">Find the right doctor, book a time that works, and keep track of your visit — all in one place.</p>
+    <div class="home-actions">
+      <a class="button primary" href="{{ url_for('patient.doctor_list') }}">Find your doctor <span aria-hidden="true">↗</span></a>
+      <a class="home-secondary-link" href="{{ url_for('patient.book_token') }}">Join the live queue <span aria-hidden="true">→</span></a>
     </div>
-  </section>
-<section class="feature-section">
-  <div><p class="eyebrow">DESIGNED FOR REAL CLINICS</p><h2>Less uncertainty. More care.</h2></div>
-  <div class="feature-grid">
-    <article><span>01</span><h3>One fair queue</h3><p>Online and walk-in patients share one visible queue, with clinical priority applied consistently.</p></article>
-    <article><span>02</span><h3>ETAs that adapt</h3><p>Breaks, late starts and real consultation durations instantly shift every patient’s estimate.</p></article>
-    <article><span>03</span><h3>Gentle nudges</h3><p>Patients see a clear “come now” message when their turn is close.</p></article>
+    <div class="home-proof">
+      <span><b>01</b> Pick a specialist</span>
+      <span><b>02</b> Choose a time</span>
+      <span><b>03</b> Arrive with confidence</span>
+    </div>
+  </div>
+  <div class="home-visual">
+    {% if doctors %}
+    <img class="home-doctor-photo" src="{{ doctors[0].photo_url or 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=900' }}" alt="{{ doctors[0].name }}, {{ doctors[0].department }} specialist">
+    {% else %}
+    <div class="home-photo-placeholder" aria-hidden="true">Q</div>
+    {% endif %}
+    <div class="visual-caption"><span class="caption-mark">Q</span><span>Care that fits<br>real life.</span></div>
+    <div class="visual-tag"><span class="live-dot"></span> Your clinic, made clearer</div>
+    <span class="visual-orbit orbit-one" aria-hidden="true"></span>
+    <span class="visual-orbit orbit-two" aria-hidden="true"></span>
+  </div>
+</section>
+
+<section class="home-specialists">
+  <div class="home-section-heading">
+    <div><p class="eyebrow">MEET YOUR CARE TEAM</p><h2>Care starts with<br>the right person.</h2></div>
+    <a class="home-secondary-link" href="{{ url_for('patient.doctor_list') }}">Explore all doctors <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="doctor-card-grid">
+    {% for doctor in doctors[:3] %}
+    <article class="doctor-card home-doctor-card">
+      <a class="home-doctor-image" href="{{ url_for('patient.doctor_detail', slug=doctor.slug) }}">
+        <img src="{{ doctor.photo_url or 'https://ui-avatars.com/api/?name=Doctor' }}" alt="{{ doctor.name }}">
+        <span class="doctor-arrow" aria-hidden="true">↗</span>
+      </a>
+      <div>
+        <p class="doctor-department">{{ doctor.department }}</p>
+        <h3>{{ doctor.name }}</h3>
+        <p>{{ doctor.experience_years }} years experience <span class="card-dot">·</span> ₹{{ doctor.consultation_fee|int }} consultation</p>
+        <a class="profile-link" href="{{ url_for('patient.doctor_detail', slug=doctor.slug) }}">View profile <span aria-hidden="true">→</span></a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="home-queue-banner">
+  <div class="queue-banner-copy">
+    <p class="eyebrow">YOUR VISIT, YOUR WAY</p>
+    <h2>Less guessing.<br>More getting better.</h2>
+    <p>Appointments and live queue updates help you plan your visit around your day, not the other way around.</p>
+    <a class="button button-light" href="{{ url_for('patient.book_token') }}">Plan your visit <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="queue-steps" aria-label="How SmartQ works">
+    <div><span>01</span><p>Choose your doctor and an available time.</p></div>
+    <div><span>02</span><p>Get your unique booking token.</p></div>
+    <div><span>03</span><p>Follow your queue status and know when to arrive.</p></div>
   </div>
 </section>
 {% endblock %}
